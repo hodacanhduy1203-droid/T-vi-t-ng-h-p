@@ -1,0 +1,6 @@
+{
+  "name": "Tử Vi Linh Tự",
+  "description": "Ứng dụng ghi chú với phong cách trình bày Tử Vi truyền thống, tự động căn chỉnh và làm đẹp văn bản.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

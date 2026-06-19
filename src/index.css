@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+body {
+  font-family: "Noto Serif", serif;
+  background-color: #f4ece1; /* Artistic Flair background */
+  color: #2c1810;
+}
+
+/* Custom Tu Vi drop cap for the first paragraph */
+.tuvi-dropcap > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.5rem;
+  line-height: 3rem;
+  padding-right: 0.5rem;
+  padding-top: 0.2rem;
+  color: #c0392b; /* Artistic Flair Red */
+  font-weight: 700;
+}
+
+/* Custom scrollbar for an elegant feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #8b451340;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8b451380;
+}
+
+@media print {
+  @page { margin: 2cm; }
+  body {
+    background-color: white !important;
+  }
+  .print\\:hidden, aside {
+    display: none !important;
+  }
+  main {
+    border: none !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .tuvi-dropcap {
+    /* Avoid breaking inside paragraphs */
+  }
+  p, h2, div {
+    page-break-inside: avoid;
+  }
+}
