@@ -211,7 +211,7 @@ const FormattedParagraph: React.FC<{ content: string }> = ({ content }) => {
     };
 
     return (
-        <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm tracking-[0.02em] md:tracking-[0.05em]">
+        <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm print:text-lg print:leading-[2.2] tracking-[0.02em] md:tracking-[0.05em]">
             {paragraphs.map((p, i) => (
                 <p key={i} className="indent-4 md:indent-8">
                     {formatBold(p)}
@@ -398,7 +398,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="w-full max-w-md mx-auto mb-12 flex flex-col gap-4 text-sm md:text-base text-[#2c1810]">
+            <div className="w-full max-w-md mx-auto mb-12 flex flex-col gap-4 text-sm md:text-base print:text-xl text-[#2c1810]">
               <div className="flex items-end border-b border-dashed border-[#8b4513]/40 pb-1">
                 <span className="font-bold mr-3 whitespace-nowrap">Họ và tên:</span>
                 <input 
@@ -456,7 +456,7 @@ export default function App() {
               {parsedBlocks.map((block: any, idx) => {
                 if (block.type === 'section-heading') {
                   return (
-                    <div key={block.id} className="w-full text-left font-bold text-[#c0392b] text-sm md:text-base uppercase mt-2">
+                    <div key={block.id} className="w-full text-left font-bold text-[#c0392b] text-sm md:text-base print:text-xl uppercase mt-2">
                       {block.content}
                     </div>
                   );
@@ -464,7 +464,7 @@ export default function App() {
 
                 if (block.type === 'heading') {
                   return (
-                    <h2 key={block.id} className="text-base md:text-lg font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
+                    <h2 key={block.id} className="text-base md:text-lg print:text-2xl font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
                       {block.content}
                       <div className="flex justify-center mt-3 opacity-50">
                         <span className="w-16 h-px bg-gradient-to-r from-transparent via-[#c0392b] to-transparent"></span>
@@ -475,7 +475,7 @@ export default function App() {
 
                 if (block.type === 'poetry') {
                   return (
-                    <div key={block.id} className="text-center italic text-[#2c1810]/90 leading-8 md:leading-9 text-xs md:text-sm w-full mt-0">
+                    <div key={block.id} className="text-center italic text-[#2c1810]/90 leading-8 md:leading-9 text-xs md:text-sm print:text-lg w-full mt-0">
                       {block.lines.map((line: string, i: number) => (
                         <div key={i}>{line}</div>
                       ))}
@@ -488,7 +488,7 @@ export default function App() {
 
                 if (block.type === 'list') {
                   return (
-                    <ul key={block.id} className="w-full text-[#2c1810]/90 leading-loose text-xs md:text-sm space-y-1 mt-0">
+                    <ul key={block.id} className="w-full text-[#2c1810]/90 leading-loose text-xs md:text-sm print:text-lg print:leading-[2.2] space-y-1 mt-0">
                       {block.items.map((item: string, i: number) => (
                         <li key={i} className="flex pl-2 md:pl-6">
                           <span className="text-[#c0392b] mr-3 select-none">✦</span>
