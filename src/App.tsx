@@ -158,32 +158,6 @@ const parseTuViText = (rawText: string) => {
 };
 
 const FormattedParagraph: React.FC<{ content: string }> = ({ content }) => {
-    // Split into smaller paragraphs by sentences to make text less dense
-    const sentences = content.split(/([.!?]\s+)(?=[\p{Lu}ĐÁÀẢÃẠÂẤẦẨẪẬĂẮẰẲẴẶÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴ]|\d+[.)])/u);
-    
-    const combinedSentences: string[] = [];
-    for (let i = 0; i < sentences.length; i += 2) {
-        combinedSentences.push(sentences[i] + (sentences[i+1] || ""));
-    }
-
-    const paragraphs: string[] = [];
-    let currentPara = "";
-    for (const sentence of combinedSentences) {
-        // Break paragraph immediately if it's a new sub-topic or numbered item
-        const isNewTopic = /^(?:Người phối ngẫu|Người này|Chính tinh|Phụ\/Sát tinh|Hội chiếu|Tuần\/Triệt|&|Đặc điểm|Tính cách|Sự nghiệp|Tài lộc|Tình duyên|Lưu ý|Mệnh lý|Vận hạn|Bản cung|Giới hạn|\d+[.)])/i.test(sentence);
-        
-        if (isNewTopic && currentPara) {
-            paragraphs.push(currentPara.trim());
-            currentPara = sentence;
-        } else if (currentPara.length + sentence.length > 250) { 
-            paragraphs.push(currentPara.trim());
-            currentPara = sentence;
-        } else {
-            currentPara += currentPara ? " " + sentence.trim() : sentence.trim();
-        }
-    }
-    if (currentPara) paragraphs.push(currentPara.trim());
-
     const formatBold = (text: string) => {
         // Find short bold prefix phrases ending in colon (typically at start of string or after sentence boundary)
         const tokenRegex = /(^|[\n.!?]\s+)([\p{L}\p{N}\s&/+\-()]{2,60}:)/gu;
@@ -219,9 +193,9 @@ const FormattedParagraph: React.FC<{ content: string }> = ({ content }) => {
 
     return (
         <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm tracking-[0.02em] md:tracking-[0.05em]">
-            {paragraphs.map((p, i) => (
-                <p key={i} className="indent-4 md:indent-8">
-                    {formatBold(p)}
+            {content.split('\n').map((line, i) => (
+                <p key={i} className={i === 0 ? "indent-4 md:indent-8" : "indent-0 md:indent-0"}>
+                    {formatBold(line)}
                 </p>
             ))}
         </div>
@@ -397,8 +371,8 @@ export default function App() {
               </div>
             </div>
 
-            <div className="w-full max-w-md mx-auto mb-12 flex flex-col gap-4 text-sm md:text-base text-[#2c1810]">
-              <div className="flex items-end border-b border-dashed border-[#8b4513]/40 pb-1">
+            <div className="w-full max-w-md print:max-w-full mx-auto mb-12 flex flex-col gap-4 text-sm md:text-base text-[#2c1810]">
+              <div className="flex items-end border-b border-dashed border-[#8b4513]/40 pb-1 print:max-w-md print:mx-auto">
                 <span className="font-bold mr-3 whitespace-nowrap">Họ và tên:</span>
                 <input 
                   type="text" 
@@ -409,7 +383,7 @@ export default function App() {
                   spellCheck="false"
                 />
               </div>
-              <div className="flex items-end border-b border-dashed border-[#8b4513]/40 pb-1">
+              <div className="flex items-end border-b border-dashed border-[#8b4513]/40 pb-1 print:max-w-md print:mx-auto">
                 <span className="font-bold mr-3 whitespace-nowrap">Sinh năm:</span>
                 <input 
                   type="text" 
@@ -422,8 +396,8 @@ export default function App() {
               </div>
 
               {chartImage ? (
-                <div className="relative w-full mt-6 group flex justify-center">
-                  <img src={chartImage} alt="Lá số tử vi" className="max-w-full h-auto border border-[#8b4513]/20 shadow-sm" style={{ maxHeight: '800px' }} />
+                <div className="relative w-full mt-6 group flex justify-center print:block print:w-full print:mt-12 break-inside-avoid">
+                  <img src={chartImage} alt="Lá số tử vi" className="max-w-full h-auto border border-[#8b4513]/20 shadow-sm max-h-[800px] print:max-h-none print:w-full print:object-contain object-top" />
                   <button 
                     onClick={() => setChartImage(null)}
                     className="absolute top-2 right-2 bg-white/80 p-1.5 rounded-full text-red-500 hover:bg-white hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity print:hidden"
