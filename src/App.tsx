@@ -10,13 +10,19 @@ const parseTuViText = (rawText: string) => {
   const tuViHeaders = [
     "đánh giá tổng quan", "tổng quan lá số", "tổng quan", 
     "tổng kết cung mệnh", "tổng kết", "lời khuyên", "đánh giá",
-    "cung mệnh", "cung phụ mẫu", "cung phúc đức", "cung điền trạch", "cung quan lộc", 
+    "cung mệnh & tam hợp mệnh", "cung mệnh", "cung phụ mẫu", "cung phúc đức", "cung điền trạch", "cung quan lộc", 
     "cung nô bộc", "cung giao hữu", "cung thiên di", "cung tật ách", "cung tài bạch", 
     "cung tử tức", "cung phu thê & gia thế người phối ngẫu", "cung phu thê", "cung huynh đệ", "cung thân", "cung thê", "cung bào"
   ].sort((a, b) => b.length - a.length);
 
   let processedText = rawText;
   
+  // Remove unwanted section title
+  processedText = processedText.replace(/PHÂN TÍCH CHI TIẾT( HAI MẶT)?:?/gi, "");
+  
+  // Connect lines starting with ampersand to the previous line
+  processedText = processedText.replace(/\r?\n\s*&/g, " &");
+
   // Connect up dangling numbers to the next line to keep them on the same line
   processedText = processedText.replace(/^(\s*\d+[.)])\s*\n+/gm, "$1 ");
 
@@ -53,9 +59,10 @@ const parseTuViText = (rawText: string) => {
             if (parenMatch) {
                 const numPrefix = parenMatch[1] || '';
                 const contentStr = parenMatch[4] ? parenMatch[4].trim() : '';
-                parsedChunks.push({ type: 'section-heading', content: `${numPrefix}${parenMatch[2]} ${parenMatch[3]}`.toUpperCase() });
                 if (contentStr) {
-                    parsedChunks.push({ type: 'paragraph', content: contentStr });
+                    parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${parenMatch[2]} ${parenMatch[3]}`.toUpperCase() + ": " + contentStr });
+                } else {
+                    parsedChunks.push({ type: 'section-heading', content: `${numPrefix}${parenMatch[2]} ${parenMatch[3]}`.toUpperCase() });
                 }
                 matched = true;
                 break;
@@ -80,8 +87,7 @@ const parseTuViText = (rawText: string) => {
             const inlineMatch = line.match(inlineRegex);
             if (inlineMatch) {
                 const numPrefix = inlineMatch[1] || '';
-                parsedChunks.push({ type: 'section-heading', content: `${numPrefix}${inlineMatch[2]}`.toUpperCase() });
-                parsedChunks.push({ type: 'paragraph', content: inlineMatch[3].trim() });
+                parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${inlineMatch[2]}`.toUpperCase() + ": " + inlineMatch[3].trim() });
                 matched = true;
                 break;
             }
@@ -98,9 +104,10 @@ const parseTuViText = (rawText: string) => {
                     const headingStr = capsMatch[2].trim();
                     const remainder = line.substring(line.indexOf(headingStr) + headingStr.length).replace(/^[\s:\-.]+/, '').trim();
                 
-                    parsedChunks.push({ type: 'section-heading', content: `${numPrefix}${headingStr}` });
                     if (remainder) {
-                        parsedChunks.push({ type: 'paragraph', content: remainder });
+                        parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${headingStr}`.toUpperCase() + ": " + remainder });
+                    } else {
+                        parsedChunks.push({ type: 'section-heading', content: `${numPrefix}${headingStr}`.toUpperCase() });
                     }
                 } else {
                     parsedChunks.push({ type: 'paragraph', content: line });
@@ -277,7 +284,7 @@ export default function App() {
 </head>
 <body>
 `;
-    let wordBody = `<h1 style="text-transform: uppercase;">TỬ VI TỔNG HỢP</h1>`;
+    let wordBody = `<h1 style="text-transform: uppercase;">TỬ VI CAO CẤP</h1>`;
     if (fullName) wordBody += `<h3 style="color: #2c1810;">Họ và tên: ${fullName}</h3>`;
     if (birthInfo) wordBody += `<h3 style="color: #2c1810; font-style: italic;">Sinh năm: ${birthInfo}</h3>`;
     if (chartImage) wordBody += `<div style="text-align: center;"><img src="${chartImage}" style="max-width: 100%; height: auto;" /></div>`;
@@ -321,19 +328,84 @@ export default function App() {
   };
 
   const handleExportPDF = async () => {
-    // Sử dụng công cụ in mặc định của trình duyệt để xuất PDF thật (dạng văn bản (vector), không bị cắt xén, chọn được chữ)
-    window.print();
+    try {
+      setIsSharing(true);
+      const outputContainer = document.getElementById('tuvi-content-to-capture');
+      if (!outputContainer) return;
+      
+      const canvas = await html2canvas(outputContainer, { scale: 2, useCORS: true, backgroundColor: '#fffcf8' });
+      const imgData = canvas.toDataURL('image/jpeg', 1.0);
+      
+      // Tính toán kích thước PDF dựa trên kích thước Pixel bằng cách cho 1px = 0.264583 mm
+      const pdfWidth = canvas.width * 0.264583 / 2;
+      const pdfHeight = canvas.height * 0.264583 / 2;
+      
+      const pdf = new jsPDF({
+        orientation: pdfWidth > pdfHeight ? 'landscape' : 'portrait',
+        unit: 'mm',
+        format: [pdfWidth, pdfHeight]
+      });
+      
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save('TuViCaoCap.pdf');
+    } catch (e) {
+      console.error(e);
+      alert('Đã xảy ra lỗi khi tạo PDF.');
+    } finally {
+      setIsSharing(false);
+    }
   };
 
   const [isSharing, setIsSharing] = useState(false);
 
   const handleShare = async () => {
-    alert('Trình duyệt sẽ mở cửa sổ in PDF đầy đủ. Bạn hãy nhấn biểu tượng Chia sẻ (Share) hoặc "Lưu dưới dạng PDF" (Save as PDF) tại đây để gửi qua Zalo, Messenger nhé!');
-    window.print();
+    try {
+      setIsSharing(true);
+      const outputContainer = document.getElementById('tuvi-content-to-capture');
+      if (!outputContainer) return;
+      
+      const canvas = await html2canvas(outputContainer, { scale: 2, useCORS: true, backgroundColor: '#fffcf8' });
+      const imgData = canvas.toDataURL('image/jpeg', 1.0);
+      
+      const pdfWidth = canvas.width * 0.264583 / 2;
+      const pdfHeight = canvas.height * 0.264583 / 2;
+      const pdf = new jsPDF({
+        orientation: pdfWidth > pdfHeight ? 'landscape' : 'portrait',
+        unit: 'mm',
+        format: [pdfWidth, pdfHeight]
+      });
+      
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      const blob = pdf.output('blob');
+      const file = new File([blob], 'TuViCaoCap.pdf', { type: 'application/pdf' });
+      
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Tử Vi Cao Cấp',
+          text: 'Chia sẻ luận giải tử vi.',
+          files: [file]
+        });
+      } else {
+        alert('Trình duyệt hoặc thiết bị của bạn không hỗ trợ chia sẻ trực tiếp file này. File PDF sẽ được tải về tự động.');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TuViCaoCap.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Đã xảy ra lỗi khi chia sẻ.');
+    } finally {
+      setIsSharing(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#f4ece1] text-[#2c1810] font-serif flex flex-col md:flex-row overflow-hidden selection:bg-[#c0392b] selection:text-white relative md:p-12 gap-0 md:gap-16">
+    <div className="min-h-screen bg-[#f4ece1] text-[#2c1810] font-serif flex flex-col md:flex-row overflow-hidden selection:bg-[#c0392b] selection:text-white relative md:p-12 gap-0 md:gap-16" style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>
       {/* Background Decor Elements */}
       <div className="absolute inset-0 opacity-5 pointer-events-none">
         <div className="w-full h-full bg-[radial-gradient(#8b4513_1px,transparent_1px)] [background-size:20px_20px]"></div>
@@ -394,7 +466,7 @@ export default function App() {
             {/* Red Seal/Chop Emblem */}
             <div className="border-2 border-[#c0392b] flex items-center justify-center text-[#c0392b] font-bold text-xl md:text-2xl mb-8 rotate-1">
               <div className="border border-[#c0392b] py-2 px-4 m-1 flex items-center justify-center leading-tight text-center tracking-widest">
-                TỬ VI<br/>TỔNG HỢP
+                TỬ VI<br/>CAO CẤP
               </div>
             </div>
 
@@ -466,9 +538,6 @@ export default function App() {
                   return (
                     <h2 key={block.id} className="text-base md:text-lg print:text-2xl font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
                       {block.content}
-                      <div className="flex justify-center mt-3 opacity-50">
-                        <span className="w-16 h-px bg-gradient-to-r from-transparent via-[#c0392b] to-transparent"></span>
-                      </div>
                     </h2>
                   );
                 }
