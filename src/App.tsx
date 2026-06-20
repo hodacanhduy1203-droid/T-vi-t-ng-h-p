@@ -218,7 +218,7 @@ const FormattedParagraph: React.FC<{ content: string }> = ({ content }) => {
     };
 
     return (
-        <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm print:text-lg print:leading-[2.2] tracking-[0.02em] md:tracking-[0.05em]">
+        <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm tracking-[0.02em] md:tracking-[0.05em]">
             {paragraphs.map((p, i) => (
                 <p key={i} className="indent-4 md:indent-8">
                     {formatBold(p)}
@@ -328,84 +328,12 @@ export default function App() {
   };
 
   const handleExportPDF = async () => {
-    try {
-      setIsSharing(true);
-      const outputContainer = document.getElementById('tuvi-content-to-capture');
-      if (!outputContainer) return;
-      
-      const canvas = await html2canvas(outputContainer, { scale: 2, useCORS: true, backgroundColor: '#fffcf8' });
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
-      
-      // Tính toán kích thước PDF dựa trên kích thước Pixel bằng cách cho 1px = 0.264583 mm
-      const pdfWidth = canvas.width * 0.264583 / 2;
-      const pdfHeight = canvas.height * 0.264583 / 2;
-      
-      const pdf = new jsPDF({
-        orientation: pdfWidth > pdfHeight ? 'landscape' : 'portrait',
-        unit: 'mm',
-        format: [pdfWidth, pdfHeight]
-      });
-      
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save('TuViCaoCap.pdf');
-    } catch (e) {
-      console.error(e);
-      alert('Đã xảy ra lỗi khi tạo PDF.');
-    } finally {
-      setIsSharing(false);
-    }
-  };
-
-  const [isSharing, setIsSharing] = useState(false);
-
-  const handleShare = async () => {
-    try {
-      setIsSharing(true);
-      const outputContainer = document.getElementById('tuvi-content-to-capture');
-      if (!outputContainer) return;
-      
-      const canvas = await html2canvas(outputContainer, { scale: 2, useCORS: true, backgroundColor: '#fffcf8' });
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
-      
-      const pdfWidth = canvas.width * 0.264583 / 2;
-      const pdfHeight = canvas.height * 0.264583 / 2;
-      const pdf = new jsPDF({
-        orientation: pdfWidth > pdfHeight ? 'landscape' : 'portrait',
-        unit: 'mm',
-        format: [pdfWidth, pdfHeight]
-      });
-      
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-      const blob = pdf.output('blob');
-      const file = new File([blob], 'TuViCaoCap.pdf', { type: 'application/pdf' });
-      
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: 'Tử Vi Cao Cấp',
-          text: 'Chia sẻ luận giải tử vi.',
-          files: [file]
-        });
-      } else {
-        alert('Trình duyệt hoặc thiết bị của bạn không hỗ trợ chia sẻ trực tiếp file này. File PDF sẽ được tải về tự động.');
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'TuViCaoCap.pdf';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Đã xảy ra lỗi khi chia sẻ.');
-    } finally {
-      setIsSharing(false);
-    }
+    // PDF Export requires background graphics to be enabled in browser print settings.
+    window.print();
   };
 
   return (
-    <div className="min-h-screen bg-[#f4ece1] text-[#2c1810] font-serif flex flex-col md:flex-row overflow-hidden selection:bg-[#c0392b] selection:text-white relative md:p-12 gap-0 md:gap-16" style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>
+    <div className="min-h-screen bg-[#f4ece1] text-[#2c1810] font-serif flex flex-col md:flex-row overflow-hidden print:overflow-visible print:block selection:bg-[#c0392b] selection:text-white relative md:p-12 gap-0 md:gap-16 print:p-0 print:gap-0 print:bg-[#fffcf8]" style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}>
       {/* Background Decor Elements */}
       <div className="absolute inset-0 opacity-5 pointer-events-none">
         <div className="w-full h-full bg-[radial-gradient(#8b4513_1px,transparent_1px)] [background-size:20px_20px]"></div>
@@ -438,19 +366,18 @@ export default function App() {
         <footer className="p-4 border-t border-[#8b4513]/10 text-xs text-[#2c1810]/70 flex items-center justify-between tracking-widest uppercase">
           <span className="opacity-50">{text.length} ký tự</span>
           <div className="flex gap-4">
-            <button onClick={handleShare} disabled={isSharing} className="flex items-center gap-1.5 hover:text-[#c0392b] transition-colors disabled:opacity-50">
-              <Share2 className="w-4 h-4" /> {isSharing ? 'ĐANG XỬ LÝ...' : 'CHIA SẺ'}
-            </button>
-            <button onClick={handleExportPDF} disabled={isSharing} className="flex items-center gap-1.5 hover:text-[#c0392b] transition-colors disabled:opacity-50">
+            <button onClick={handleExportPDF} className="flex items-center gap-1.5 hover:text-[#c0392b] transition-colors">
               <FileDown className="w-4 h-4" /> PDF
             </button>
-            <button onClick={handleExportWord} className="flex items-center gap-1.5 hover:text-[#c0392b] transition-colors"><FileText className="w-4 h-4" /> WORD</button>
+            <button onClick={handleExportWord} className="flex items-center gap-1.5 hover:text-[#c0392b] transition-colors">
+              <FileText className="w-4 h-4" /> WORD
+            </button>
           </div>
         </footer>
       </aside>
 
       {/* Main Right - Output Scroll */}
-      <main className="w-full md:w-2/3 flex-1 flex flex-col h-2/3 md:h-full overflow-y-auto relative z-10 custom-scrollbar bg-[#fffcf8] border-[8px] md:border-[12px] border-white shadow-2xl">
+      <main className="w-full md:w-2/3 flex-1 flex flex-col h-2/3 md:h-full overflow-y-auto print:overflow-visible print:h-auto print:block relative z-10 custom-scrollbar bg-[#fffcf8] border-[8px] md:border-[12px] print:border-0 border-white shadow-2xl print:shadow-none">
         
         {/* Rendered Scroll Container */}
         <div id="tuvi-content-to-capture" className="max-w-5xl w-full mx-auto p-1 md:p-6 min-h-full flex flex-col bg-[#fffcf8]">
@@ -470,7 +397,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="w-full max-w-md mx-auto mb-12 flex flex-col gap-4 text-sm md:text-base print:text-xl text-[#2c1810]">
+            <div className="w-full max-w-md mx-auto mb-12 flex flex-col gap-4 text-sm md:text-base text-[#2c1810]">
               <div className="flex items-end border-b border-dashed border-[#8b4513]/40 pb-1">
                 <span className="font-bold mr-3 whitespace-nowrap">Họ và tên:</span>
                 <input 
@@ -528,7 +455,7 @@ export default function App() {
               {parsedBlocks.map((block: any, idx) => {
                 if (block.type === 'section-heading') {
                   return (
-                    <div key={block.id} className="w-full text-left font-bold text-[#c0392b] text-sm md:text-base print:text-xl uppercase mt-2">
+                    <div key={block.id} className="w-full text-left font-bold text-[#c0392b] text-sm md:text-base uppercase mt-2">
                       {block.content}
                     </div>
                   );
@@ -536,7 +463,7 @@ export default function App() {
 
                 if (block.type === 'heading') {
                   return (
-                    <h2 key={block.id} className="text-base md:text-lg print:text-2xl font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
+                    <h2 key={block.id} className="text-base md:text-lg font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
                       {block.content}
                     </h2>
                   );
@@ -544,7 +471,7 @@ export default function App() {
 
                 if (block.type === 'poetry') {
                   return (
-                    <div key={block.id} className="text-center italic text-[#2c1810]/90 leading-8 md:leading-9 text-xs md:text-sm print:text-lg w-full mt-0">
+                    <div key={block.id} className="text-center italic text-[#2c1810]/90 leading-8 md:leading-9 text-xs md:text-sm w-full mt-0">
                       {block.lines.map((line: string, i: number) => (
                         <div key={i}>{line}</div>
                       ))}
@@ -557,7 +484,7 @@ export default function App() {
 
                 if (block.type === 'list') {
                   return (
-                    <ul key={block.id} className="w-full text-[#2c1810]/90 leading-loose text-xs md:text-sm print:text-lg print:leading-[2.2] space-y-1 mt-0">
+                    <ul key={block.id} className="w-full text-[#2c1810]/90 leading-loose text-xs md:text-sm space-y-1 mt-0">
                       {block.items.map((item: string, i: number) => (
                         <li key={i} className="flex pl-2 md:pl-6">
                           <span className="text-[#c0392b] mr-3 select-none">✦</span>
