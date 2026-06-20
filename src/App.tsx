@@ -17,8 +17,8 @@ const parseTuViText = (rawText: string) => {
 
   let processedText = rawText;
   
-  // Remove unwanted section title
-  processedText = processedText.replace(/PHÂN TÍCH CHI TIẾT( HAI MẶT)?:?/gi, "");
+  // Remove unwanted section title if it's on its own line
+  processedText = processedText.replace(/^\s*PHÂN TÍCH CHI TIẾT( HAI MẶT)?:?\s*$/gim, "");
   
   // Connect lines starting with ampersand to the previous line
   processedText = processedText.replace(/\r?\n\s*&/g, " &");
@@ -77,17 +77,12 @@ const parseTuViText = (rawText: string) => {
                 break;
             }
 
-            let inlineRegex;
-            if (kw.includes(' ')) {
-                inlineRegex = new RegExp(`^(\\d+[.)]\\s*)?(${kw})(?:\\s*[:\\-.]\\s*|\\s+)(.+)`, "i");
-            } else {
-                inlineRegex = new RegExp(`^(\\d+[.)]\\s*)?(${kw})(?:\\s*[:\\-.]\\s*)(.+)`, "i");
-            }
+            let inlineRegex = new RegExp(`^(\\d+[.)]\\s*)?(${kw})\\s*([:\\-.])\\s*(.+)`, "i");
 
             const inlineMatch = line.match(inlineRegex);
             if (inlineMatch) {
                 const numPrefix = inlineMatch[1] || '';
-                parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${inlineMatch[2]}`.toUpperCase() + ": " + inlineMatch[3].trim() });
+                parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${inlineMatch[2]}`.toUpperCase() + ": " + inlineMatch[4].trim() });
                 matched = true;
                 break;
             }
@@ -98,14 +93,19 @@ const parseTuViText = (rawText: string) => {
                 parsedChunks.push({ type: 'list-item', content: line.replace(/^[-*+•]\s+/, '') });
                 matched = true;
             } else {
-                const capsMatch = line.match(/^(\d+[.)]\s*)?([\p{Lu}\s]{5,})(?:[:\-]|\s+(?=\p{L}))/u);
+                const capsMatch = line.match(/^(\d+[.)]\s*)?([\p{Lu}\s]{5,})([:\-]?)(?:\s+|$)/u);
                 if (capsMatch && capsMatch[2].trim().length > 3) {
                     const numPrefix = capsMatch[1] || '';
                     const headingStr = capsMatch[2].trim();
+                    const separator = capsMatch[3];
                     const remainder = line.substring(line.indexOf(headingStr) + headingStr.length).replace(/^[\s:\-.]+/, '').trim();
                 
                     if (remainder) {
-                        parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${headingStr}`.toUpperCase() + ": " + remainder });
+                        if (separator) {
+                            parsedChunks.push({ type: 'paragraph', content: `${numPrefix}${headingStr}`.toUpperCase() + ": " + remainder });
+                        } else {
+                            parsedChunks.push({ type: 'paragraph', content: line });
+                        }
                     } else {
                         parsedChunks.push({ type: 'section-heading', content: `${numPrefix}${headingStr}`.toUpperCase() });
                     }
@@ -185,8 +185,8 @@ const FormattedParagraph: React.FC<{ content: string }> = ({ content }) => {
     if (currentPara) paragraphs.push(currentPara.trim());
 
     const formatBold = (text: string) => {
-        // Find short bold prefix phrases ending in colon
-        const tokenRegex = /(^|[\n.!?]\s+|\s)([\p{L}\p{N}\s&/+\-(),.]{2,80}:)/gu;
+        // Find short bold prefix phrases ending in colon (typically at start of string or after sentence boundary)
+        const tokenRegex = /(^|[\n.!?]\s+)([\p{L}\p{N}\s&/+\-()]{2,60}:)/gu;
         
         let lastIndex = 0;
         const elements = [];
