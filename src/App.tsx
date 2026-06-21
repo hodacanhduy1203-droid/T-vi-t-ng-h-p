@@ -192,7 +192,7 @@ const FormattedParagraph: React.FC<{ content: string }> = ({ content }) => {
     };
 
     return (
-        <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm tracking-[0.02em] md:tracking-[0.05em]">
+        <div className="space-y-4 w-full text-justify text-[#2c1810] leading-[1.8] md:leading-[2] text-xs md:text-sm print:text-base print:leading-[2.2] tracking-[0.02em] md:tracking-[0.05em]">
             {content.split('\n').map((line, i) => (
                 <p key={i} className={i === 0 ? "indent-4 md:indent-8" : "indent-0 md:indent-0"}>
                     {formatBold(line)}
@@ -354,9 +354,9 @@ export default function App() {
       <main className="w-full md:w-2/3 flex-1 flex flex-col h-2/3 md:h-full overflow-y-auto print:overflow-visible print:h-auto print:block relative z-10 custom-scrollbar bg-[#fffcf8] border-[8px] md:border-[12px] print:border-0 border-white shadow-2xl print:shadow-none">
         
         {/* Rendered Scroll Container */}
-        <div id="tuvi-content-to-capture" className="max-w-5xl w-full mx-auto p-1 md:p-6 min-h-full flex flex-col bg-[#fffcf8]">
+        <div id="tuvi-content-to-capture" className="max-w-5xl print:max-w-none w-full mx-auto p-1 md:p-6 print:p-4 min-h-full flex flex-col bg-[#fffcf8]">
           
-          <div className="relative flex-1 p-3 md:p-8 mb-12 flex flex-col items-center">
+          <div className="relative flex-1 p-3 md:p-8 print:p-4 mb-12 flex flex-col items-center">
             
             {/* Corner traditional marks */}
             <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#c0392b]/30"></div>
@@ -396,8 +396,8 @@ export default function App() {
               </div>
 
               {chartImage ? (
-                <div className="relative w-full mt-6 group flex justify-center print:block print:w-full print:mt-12 break-inside-avoid">
-                  <img src={chartImage} alt="Lá số tử vi" className="max-w-full h-auto border border-[#8b4513]/20 shadow-sm max-h-[800px] print:max-h-none print:w-full print:object-contain object-top" />
+                <div className="relative w-full mt-6 group flex justify-center print:block print:w-full print:max-w-full print:mt-12 break-inside-avoid">
+                  <img src={chartImage} alt="Lá số tử vi" className="max-w-full h-auto border border-[#8b4513]/20 shadow-sm max-h-[800px] print:max-w-full print:max-h-none print:w-full print:object-contain object-top" />
                   <button 
                     onClick={() => setChartImage(null)}
                     className="absolute top-2 right-2 bg-white/80 p-1.5 rounded-full text-red-500 hover:bg-white hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity print:hidden"
@@ -429,7 +429,7 @@ export default function App() {
               {parsedBlocks.map((block: any, idx) => {
                 if (block.type === 'section-heading') {
                   return (
-                    <div key={block.id} className="w-full text-left font-bold text-[#c0392b] text-sm md:text-base uppercase mt-2">
+                    <div key={block.id} className="w-full text-left font-bold text-[#c0392b] text-sm md:text-base print:text-lg uppercase mt-2">
                       {block.content}
                     </div>
                   );
@@ -437,7 +437,7 @@ export default function App() {
 
                 if (block.type === 'heading') {
                   return (
-                    <h2 key={block.id} className="text-base md:text-lg font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
+                    <h2 key={block.id} className="text-base md:text-lg print:text-xl font-bold italic mb-0 opacity-80 tracking-widest uppercase text-center w-full mt-2">
                       {block.content}
                     </h2>
                   );
@@ -445,7 +445,7 @@ export default function App() {
 
                 if (block.type === 'poetry') {
                   return (
-                    <div key={block.id} className="text-center italic text-[#2c1810]/90 leading-8 md:leading-9 text-xs md:text-sm w-full mt-0">
+                    <div key={block.id} className="text-center italic text-[#2c1810]/90 leading-8 md:leading-9 text-xs md:text-sm print:text-base print:leading-[2.5] w-full mt-0">
                       {block.lines.map((line: string, i: number) => (
                         <div key={i}>{line}</div>
                       ))}
@@ -458,7 +458,7 @@ export default function App() {
 
                 if (block.type === 'list') {
                   return (
-                    <ul key={block.id} className="w-full text-[#2c1810]/90 leading-loose text-xs md:text-sm space-y-1 mt-0">
+                    <ul key={block.id} className="w-full text-[#2c1810]/90 leading-loose text-xs md:text-sm print:text-base print:leading-[2.2] space-y-1 mt-0">
                       {block.items.map((item: string, i: number) => (
                         <li key={i} className="flex pl-2 md:pl-6">
                           <span className="text-[#c0392b] mr-3 select-none">✦</span>
